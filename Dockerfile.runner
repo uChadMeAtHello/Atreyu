@@ -1,0 +1,48 @@
+# =============================================================================
+# ATREYU ISOLATED SANDBOX RUNNER (Dockerfile.runner — Phase 4)
+# =============================================================================
+FROM golang:1.23-bookworm AS go-builder
+WORKDIR /build
+COPY certs/host-roots.bundle /tmp/host-roots.bundle
+RUN cat /tmp/host-roots.bundle >> /etc/ssl/certs/ca-certificates.crt
+COPY go.mod ./
+COPY cmd/atreyu-runner ./cmd/atreyu-runner
+COPY internal/mtls ./internal/mtls
+COPY internal/proxy ./internal/proxy
+COPY internal/oast ./internal/oast
+
+# Run concurrency race-detector tests on internal/proxy (CVE-2026-138591 gate),
+# then build pure static zero-CGO runner binary.
+RUN go mod tidy && \
+    go test -race -v -count=1 ./internal/proxy/... ./internal/oast/... && \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -buildvcs=false -ldflags="-s -w" -o /out/atreyu-runner ./cmd/atreyu-runner
+
+FROM debian:bookworm-slim AS runtime
+COPY --from=go-builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY certs/host-roots.bundle /tmp/host-roots.bundle
+
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources && \
+    apt-get -o Acquire::https::CaInfo=/etc/ssl/certs/ca-certificates.crt -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update && \
+    apt-get -o Acquire::https::CaInfo=/etc/ssl/certs/ca-certificates.crt -o Acquire::Retries=5 install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      dnsutils \
+      jq \
+      nmap \
+      netcat-openbsd \
+      whois \
+      git && \
+    cat /tmp/host-roots.bundle >> /etc/ssl/certs/ca-certificates.crt && \
+    rm -rf /tmp/host-roots.bundle /var/lib/apt/lists/* && \
+    groupadd -g 10001 atreyu && \
+    useradd -u 10001 -g 10001 -d /var/lib/atreyu -s /usr/sbin/nologin -M atreyu && \
+    mkdir -p /app /pki /var/lib/atreyu/exec /var/lib/atreyu/ca && \
+    chown -R 10001:10001 /app /pki /var/lib/atreyu && \
+    chmod 0700 /pki /var/lib/atreyu/exec
+
+WORKDIR /app
+COPY --from=go-builder --chown=10001:10001 /out/atreyu-runner /app/atreyu-runner
+
+USER 10001:10001
+EXPOSE 8788 8789 9443
+ENTRYPOINT ["/app/atreyu-runner"]

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Atreyu // Scoped Tactical Session Capture",
+  "version": "1.0.0",
+  "description": "Off-by-default, host:port-locked HTTP session capture bridge for Atreyu.",
+  "permissions": [
+    "storage",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "action": {
+    "default_title": "Atreyu Session Capture",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

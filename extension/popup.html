@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Atreyu Capture</title>
+  <link rel="stylesheet" href="popup.css" />
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <span class="brand">ATREYU // EXT CAPTURE</span>
+    <span id="arm-badge" class="pill off">DISARMED</span>
+  </header>
+
+  <label>Control Plane URL</label>
+  <input id="api-url" type="text" value="http://127.0.0.1:8787" />
+
+  <label>Scoped Ingest Token (atreyu-ext-...)</label>
+  <input id="ext-token" type="password" placeholder="Mint in Traffic :8788 tab" />
+
+  <label>Strict Client-Side Allowlist (one host:port per line)</label>
+  <textarea id="allowlist" rows="3"></textarea>
+
+  <div class="chk-row">
+    <input id="map-docker" type="checkbox" checked />
+    <span>Map localhost / 127.0.0.1 &rarr; host.docker.internal</span>
+  </div>
+
+  <div class="btn-row">
+    <button id="btn-toggle" class="primary">ARM CAPTURE</button>
+    <button id="btn-save">SAVE</button>
+    <button id="btn-flush">FLUSH</button>
+  </div>
+
+  <div id="stats" class="stats">Accepted: 0 | Dropped Out-of-Scope: 0</div>
+</body>
+</html>

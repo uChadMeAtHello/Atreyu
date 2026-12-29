@@ -1,0 +1,19 @@
+# Never commit runtime secrets, master keys, host CA bundles, or local PKI material
+.env
+.env.*
+!.env.example
+/certs/
+*.pem
+*.key
+*.crt
+
+# Build artifacts & dependencies
+/bin/
+/web/node_modules/
+/web/dist/
+/internal/webui/dist/
+coverage.out
+*.exe
+*.test
+
+/backups/

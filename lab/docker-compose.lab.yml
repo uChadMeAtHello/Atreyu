@@ -1,0 +1,71 @@
+name: atreyu-lab
+
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    container_name: atreyu-lab-juiceshop
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - lab-sandbox
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 768m
+
+  vampi:
+    image: erev0s/vampi:latest
+    container_name: atreyu-lab-vampi
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:5000"
+    networks:
+      - lab-sandbox
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:5000/users/v1')\" || python3 -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:5000/createdb')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 3s
+
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: atreyu-lab-dvwa
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:80"
+    networks:
+      - lab-sandbox
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 512m
+
+  v2-dojo:
+    build:
+      context: ./v2-dojo
+      dockerfile: Dockerfile
+    container_name: atreyu-lab-v2dojo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3003:3003"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - lab-sandbox
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 128m
+
+networks:
+  lab-sandbox:
+    driver: bridge

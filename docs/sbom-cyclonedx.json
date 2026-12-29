@@ -1,0 +1,51 @@
+{
+  "specVersion": "1.5",
+  "components": [
+    {
+      "type": "library",
+      "name": "github.com/jackc/pgx/v5",
+      "group": "golang",
+      "version": "v5.7.2"
+    },
+    {
+      "type": "library",
+      "name": "golang.org/x/crypto",
+      "group": "golang",
+      "version": "v0.32.0"
+    },
+    {
+      "type": "library",
+      "name": "@fontsource/ibm-plex-mono",
+      "group": "npm",
+      "version": "5.1.0"
+    },
+    {
+      "type": "library",
+      "name": "@fontsource/plus-jakarta-sans",
+      "group": "npm",
+      "version": "^5.1.0"
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "group": "npm",
+      "version": "19.0.0"
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "group": "npm",
+      "version": "19.0.0"
+    }
+  ],
+  "bomFormat": "CycloneDX",
+  "version": 2,
+  "metadata": {
+    "timestamp": "2026-12-28T20:15:01Z",
+    "component": {
+      "type": "application",
+      "name": "Atreyu",
+      "version": "2.0.0"
+    }
+  }
+}

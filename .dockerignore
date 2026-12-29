@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.*
+*.pem
+*.key
+*.crt
+bin/
+docs/
+scripts/
+web/node_modules/
+web/dist/
+internal/webui/dist/
